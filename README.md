@@ -1,6 +1,12 @@
 # bloodstack-lint
 
 A linter and formatter for Blood source, written in **pure Blood Lang**.
+
+This is Source Blender's fork of
+[0xLulzSec/bloodstack-lint](https://github.com/0xLulzSec/bloodstack-lint), with the
+formatter changed to match how Blood's own packages are written. We use it on
+[Serum](https://github.com/sourceblender/serum).
+
 No FFI, no dependencies: a library package (no `entry`, `caps: []`)
 plus a command-line program in the `examples/` workspace member.
 
@@ -241,8 +247,10 @@ touches the inside of a string or comment. It only:
 - normalizes line endings to LF outside literals, preserving a CR
   that is string content byte for byte,
 - strips trailing whitespace and collapses blank-line runs to one,
-- re-indents each line from brace, paren, and bracket depth, with one
-  extra level for continuation lines after an operator,
+- re-indents each line: one level for the brackets a line leaves open,
+  however many there are, and one for a line that carries on the one
+  before it (after an operator, or starting with one, with `needs`,
+  `fails` or `requires`, or with a method call),
 - normalizes spacing between tokens on a line: around operators,
   assignment, arrows, and match arms; after commas and colons; before
   `{`; tight dots, ranges, labels, and call parentheses,
@@ -251,7 +259,8 @@ touches the inside of a string or comment. It only:
 Lines touched by a multi-line literal are emitted verbatim, since
 their whitespace is string content. Angle brackets keep their original
 adjacency, which preserves both generics (`Vec<str>`) and comparisons
-(`a < b`) without guessing which one a `<` is. Spacing is never
+(`a < b`) without guessing which one a `<` is. So do bars (`|x| x + 1`)
+and keywords used as names (`view.width()`). Spacing is never
 removed where two neighbouring tokens would merge into a different
 token when read back, so formatting is a fixed point rather than an
 oscillation between two spellings.

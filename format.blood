@@ -22,14 +22,14 @@ namespace bloodstack_lint
 
 fn is_word_kind(kind: TokenKind) -> bool {
     kind == TokenKind.Ident || kind == TokenKind.Keyword
-    || kind == TokenKind.Number || kind == TokenKind.StringLit
+        || kind == TokenKind.Number || kind == TokenKind.StringLit
 }
 
 fn is_value_end(tok: Token) -> bool {
     tok.kind == TokenKind.Ident || tok.kind == TokenKind.Number
-    || tok.kind == TokenKind.StringLit || tok.text == "true"
-    || tok.text == "false" || tok.text == ")" || tok.text == "]"
-    || tok.text == "}" || tok.text == "?"
+        || tok.kind == TokenKind.StringLit || tok.text == "true"
+        || tok.text == "false" || tok.text == ")" || tok.text == "]"
+        || tok.text == "}" || tok.text == "?"
 }
 
 fn adjacent(a: Token, b: Token) -> bool {
@@ -63,8 +63,8 @@ fn would_merge(prev: Token, cur: Token) -> bool {
         a = a + 1
     }
     let prefix_merge = (prev.text == "r" && cur.text.starts_with("#"))
-    || ((prev.text == "r" || prev.text == "b")
-        && cur.kind == TokenKind.StringLit)
+        || ((prev.text == "r" || prev.text == "b")
+            && cur.kind == TokenKind.StringLit)
     if !both_punct && !prefix_merge { return false }
     let joined = "${prev.text}${cur.text}"
     let parts = tokenize(joined)
@@ -128,7 +128,7 @@ fn needs_space(
     if would_merge(prev, cur) { return true }
     if prev.text == "!" || prev.text == "~" { return false }
     if prev.text == "-" || prev.text == "+" || prev.text == "*"
-    || prev.text == "&"
+        || prev.text == "&"
     {
         // After a keyword or at the start of a line, only the source
         // knows whether this is `from + 1` or `return -1`.
@@ -138,18 +138,18 @@ fn needs_space(
         if !is_value_end(before) && cur.kind != TokenKind.Comment { return false }
     }
     if cur.text == "." && prev.kind == TokenKind.Number
-    && next.kind == TokenKind.Number
+        && next.kind == TokenKind.Number
     {
         return true
     }
     if cur.kind == TokenKind.Comment { return true }
     if cur.text == "," || cur.text == ";" || cur.text == ")"
-    || cur.text == "]"
+        || cur.text == "]"
     {
         return false
     }
     if cur.text == "." || cur.text == ".." || cur.text == "..="
-    || cur.text == "::" || cur.text == "?."
+        || cur.text == "::" || cur.text == "?."
     {
         // Tight after a value (a.b, 1..10); spaced after an operator
         // or comma, where the dot starts a variant or a spread.
@@ -159,7 +159,7 @@ fn needs_space(
         if is_contract_word(prev.text) { return true }
         if (prev.kind == TokenKind.Keyword || prev.text == ">"
             || prev.text == ">>")
-        && adjacent(prev, cur)
+            && adjacent(prev, cur)
         {
             return false
         }
@@ -169,8 +169,8 @@ fn needs_space(
     // A pattern's rest: `Bad { .. }`.
     if prev.text == ".." && cur.text == "}" { return true }
     if prev.text == "." || prev.text == ".." || prev.text == "..="
-    || prev.text == "::" || prev.text == "?." || prev.text == "@"
-    || prev.text == "#" || prev.text == "(" || prev.text == "["
+        || prev.text == "::" || prev.text == "?." || prev.text == "@"
+        || prev.text == "#" || prev.text == "(" || prev.text == "["
     {
         return false
     }
@@ -190,7 +190,7 @@ fn needs_space(
         if prev.kind == TokenKind.Keyword && adjacent(prev, cur) { return false }
         if (prev.text == ")" || prev.text == "]" || prev.text == ">"
             || prev.text == ">>" || prev.text == "<" || prev.text == "<<")
-        && adjacent(prev, cur)
+            && adjacent(prev, cur)
         {
             return false
         }
@@ -199,10 +199,10 @@ fn needs_space(
     if cur.text == "[" {
         if (prev.kind == TokenKind.Keyword || prev.text == "}"
             || prev.text == "<" || prev.text == "|")
-        && adjacent(prev, cur) { return false }
+            && adjacent(prev, cur) { return false }
         if prev.kind == TokenKind.Ident || prev.kind == TokenKind.Number
-        || prev.kind == TokenKind.StringLit || prev.text == ")"
-        || prev.text == "]" || prev.text == "["
+            || prev.kind == TokenKind.StringLit || prev.text == ")"
+            || prev.text == "]" || prev.text == "["
         {
             return false
         }
@@ -221,8 +221,8 @@ fn needs_space(
     // Angle brackets keep their original adjacency: that preserves
     // both generics like Vec<str> and comparisons like a < b.
     if cur.text == "<" || cur.text == ">" || cur.text == "<<"
-    || cur.text == ">>" || prev.text == "<" || prev.text == ">"
-    || prev.text == "<<" || prev.text == ">>"
+        || cur.text == ">>" || prev.text == "<" || prev.text == ">"
+        || prev.text == "<<" || prev.text == ">>"
     {
         if is_operator_text(prev.text) || is_operator_text(cur.text) {
             return true
@@ -247,7 +247,7 @@ fn is_shift_assign(tokens: Vec<Token>, i: u64) -> bool {
     let types: i64 = 0
     for k in 1..i - 1 {
         if tokens[k].text == "<" && adjacent(tokens[k - 1], tokens[k])
-        && tokens[k - 1].kind == TokenKind.Ident
+            && tokens[k - 1].kind == TokenKind.Ident
         {
             types += 1
         }
@@ -278,8 +278,8 @@ fn render_line(tokens: Vec<Token>) -> str {
                 empty.clone()
             }
             if !is_shift_assign(tokens, i)
-            && needs_space(before, tokens[i - 1].clone(),
-                tokens[i].clone(), next)
+                && needs_space(before, tokens[i - 1].clone(),
+                    tokens[i].clone(), next)
             {
                 out.push(" ")
             }
@@ -318,7 +318,9 @@ fn ends_with_operator(tokens: Vec<Token>) -> bool {
 // or `fails`, an operator, or a method call on its own line.
 fn continues_line(prev_last: Token, line: Vec<Token>) -> bool {
     let head = line[0].text.clone()
-    if is_clause_word(head) { return is_value_end(prev_last) || prev_last.text == ">" || prev_last.text == ">>" }
+    if is_clause_word(head) {
+        return is_value_end(prev_last) || prev_last.text == ">" || prev_last.text == ">>"
+    }
     if !is_value_end(prev_last) { return false }
     match head {
         "|" | "||" | "&&" | "??" | "+" | "/" | "%" | "==" | "!=" | "=" | "->" | "is" => true,
@@ -346,7 +348,7 @@ fn keeps_level(prev_last: Token, line: Vec<Token>) -> bool {
     }
     if paren > 0 { return false }
     head == "|" || head == "||" || head == "&&"
-    || prev_last.text == "&&" || prev_last.text == "||"
+        || prev_last.text == "&&" || prev_last.text == "||"
 }
 
 fn opens_closure(line: Vec<Token>) -> bool {
@@ -390,9 +392,9 @@ fn normalize_line_endings(source: str) -> str {
             t = t + 1
         }
         let in_literal = t < tokens.len()
-        && tokens[t].kind == TokenKind.StringLit
-        && i >= tokens[t].offset
-        && i < tokens[t].offset + tokens[t].text.len()
+            && tokens[t].kind == TokenKind.StringLit
+            && i >= tokens[t].offset
+            && i < tokens[t].offset + tokens[t].text.len()
         let b = source.byte(i)
         if !in_literal && b == 13 {
             buf.push_byte(10)
@@ -437,7 +439,7 @@ pub fn format_with(source: str, config: LintConfig) -> str {
     loop {
         if t >= tokens.len() { break }
         if tokens[t].text.contains("\n")
-        || tokens[t].text.contains("\r")
+            || tokens[t].text.contains("\r")
         {
             let span = count_line_breaks(tokens[t].text) + 1
             let k: u64 = 0
@@ -523,8 +525,8 @@ pub fn format_with(source: str, config: LintConfig) -> str {
             // Inside `(` or `[`, the bracket already indents the lines.
             let in_block = braces.is_empty() || braces[braces.len() - 1]
             if closers == 0 && line_tokens[0].kind != TokenKind.Comment
-            && (in_block || line_tokens[0].text == ".")
-            && (prev_ends_operator || continues_line(last, line_tokens))
+                && (in_block || line_tokens[0].text == ".")
+                && (prev_ends_operator || continues_line(last, line_tokens))
             {
                 shown = level + 1
                 // A signature's body is indented from the signature.
@@ -536,7 +538,7 @@ pub fn format_with(source: str, config: LintConfig) -> str {
             prev_was_blank = false
             // `{ x =>` opens a closure; its body is indented already.
             prev_ends_operator = ends_with_operator(line_tokens)
-            && !opens_closure(line_tokens)
+                && !opens_closure(line_tokens)
         }
         // Depth follows every token, verbatim lines included.
         let d: u64 = 0
@@ -569,7 +571,7 @@ pub fn format_with(source: str, config: LintConfig) -> str {
         if o >= out_lines.len() { break }
         out.push(out_lines[o])
         if !out_lines[o].ends_with("\n")
-        && !out_lines[o].ends_with("\r")
+            && !out_lines[o].ends_with("\r")
         {
             out.push("\n")
         }

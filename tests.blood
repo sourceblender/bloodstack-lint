@@ -115,19 +115,19 @@ test "tokenizer multiline plain and byte strings are one token" {
     // and still formats the code after it.
     assert format(src) == src
     assert format("fn f(){\nlet s=\"a\n  b\"\ng(s)\n}\n")
-    == "fn f() {\nlet s=\"a\n  b\"\n    g(s)\n}\n"
+        == "fn f() {\nlet s=\"a\n  b\"\n    g(s)\n}\n"
 }
 
 test "tokenizer trailing backslash at eof does not overrun" {
     for src in ["let s = \"abc\\", "let b = b\"abc\\",
         "let c = '\\", "\"\\", "b\"\\"] {
-        let tokens = tokenize(src)
-        let last = tokens[tokens.len() - 1]
-        assert last.kind == TokenKind.StringLit
-        assert !last.terminated
-        assert last.offset + last.text.len() == src.len()
-        assert format(src) == "${src}\n"
-    }
+            let tokens = tokenize(src)
+            let last = tokens[tokens.len() - 1]
+            assert last.kind == TokenKind.StringLit
+            assert !last.terminated
+            assert last.offset + last.text.len() == src.len()
+            assert format(src) == "${src}\n"
+        }
 }
 
 test "block comment is one token and a lint error" {
@@ -337,12 +337,12 @@ test "format operator and comma spacing" {
 
 test "format strips trailing whitespace and tabs" {
     assert format("fn f() {\n\tlet a = 1   \n    a\n}\n")
-    == "fn f() {\n    let a = 1\n    a\n}\n"
+        == "fn f() {\n    let a = 1\n    a\n}\n"
 }
 
 test "format collapses blank lines and ends with newline" {
     assert format("\n\nlet a = 1\n\n\n\nlet b = a")
-    == "let a = 1\n\nlet b = a\n"
+        == "let a = 1\n\nlet b = a\n"
 }
 
 test "format normalizes crlf" {
@@ -365,14 +365,14 @@ test "format keeps raw string lines verbatim" {
 
 test "format generics and comparisons" {
     assert format("let xs:Vec<Vec<u64>>=Vec.new<u64>()\n")
-    == "let xs: Vec<Vec<u64>> = Vec.new<u64>()\n"
+        == "let xs: Vec<Vec<u64>> = Vec.new<u64>()\n"
     assert format("let ok = a < b\n") == "let ok = a < b\n"
 }
 
 test "format ranges dots and labels" {
     assert format("for i in 1..10{g(i)}\n") == "for i in 1..10 { g(i) }\n"
     assert format("let v=std.text.join(xs,\",\")\n")
-    == "let v = std.text.join(xs, \",\")\n"
+        == "let v = std.text.join(xs, \",\")\n"
     assert format("list(\"ab\",offset:5)\n") == "list(\"ab\", offset: 5)\n"
 }
 
@@ -389,7 +389,7 @@ test "format struct literal and update" {
 
 test "format unary operators" {
     assert format("let a=-1\nlet b=!flag\nlet c=x*-y\n")
-    == "let a = -1\nlet b = !flag\nlet c = x * -y\n"
+        == "let a = -1\nlet b = !flag\nlet c = x * -y\n"
 }
 
 test "format continuation line" {
@@ -414,7 +414,7 @@ test "format custom indent width" {
     let config = LintConfig.default()
     config.indent_width = 2
     assert format_with("fn f(){\ng()\n}\n", config)
-    == "fn f() {\n  g()\n}\n"
+        == "fn f() {\n  g()\n}\n"
 }
 
 test "formatted output lints clean of style rules" {
@@ -482,11 +482,11 @@ test "tokenizer interpolation with nested string" {
 
 test "format dot after brace and keyword name" {
     assert format("fn f() -> Value { .Text(s) }\n")
-    == "fn f() -> Value { .Text(s) }\n"
+        == "fn f() -> Value { .Text(s) }\n"
     assert format("let ok = from.is_empty()\n")
-    == "let ok = from.is_empty()\n"
+        == "let ok = from.is_empty()\n"
     assert format("let xs: Vec<(str, u64)> = Vec.new<(str, u64)>()\n")
-    == "let xs: Vec<(str, u64)> = Vec.new<(str, u64)>()\n"
+        == "let xs: Vec<(str, u64)> = Vec.new<(str, u64)>()\n"
 }
 
 test "format keeps shift assignments whole" {
@@ -1863,7 +1863,7 @@ test "negative diagnostics are capped per rule per file" {
         i = i + 1
     }
     assert count_rule(src, "todo-comment")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
     let diags = lint(src)
     let found = false
     let d: u64 = 0
@@ -1885,7 +1885,7 @@ test "negative diagnostics are capped per rule per file" {
         i = i + 1
     }
     assert count_rule(uni, "unicode-control")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
     // A suppressed bidirectional error keeps its summary at
     // error severity, and another rule's flood cannot crowd
     // this rule out of the report.
@@ -1902,7 +1902,7 @@ test "negative diagnostics are capped per rule per file" {
     loop {
         if d >= bdiags.len() { break }
         if bdiags[d].message.contains("more in this file")
-        && bdiags[d].severity == "error"
+            && bdiags[d].severity == "error"
         {
             summary_error = true
         }
@@ -1921,7 +1921,7 @@ test "negative diagnostics are capped per rule per file" {
         i = i + 1
     }
     assert count_rule(same, "unused-variable")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
 }
 
 // ---------- differential hardening (round 7) ----------
@@ -2362,7 +2362,7 @@ test "negative diagnostics are bounded at generation" {
         i = i + 1
     }
     assert count_rule(src, "todo-comment")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
     let diags = lint(src)
     assert diags[100].line == 101
     assert diags[100].message.contains("1400 more in this file")
@@ -2376,7 +2376,7 @@ test "negative diagnostics are bounded at generation" {
         i = i + 1
     }
     assert count_rule(bidi, "unicode-control")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
     let bdiags = lint(bidi)
     assert bdiags[100].severity == "error"
     assert bdiags[100].message.contains("1400 more in this file")
@@ -2391,7 +2391,7 @@ test "negative diagnostics are bounded at generation" {
         i = i + 1
     }
     assert count_rule(mixed, "unicode-control")
-    == MAX_DIAGNOSTICS_PER_RULE + 1
+        == MAX_DIAGNOSTICS_PER_RULE + 1
     let mdiags = lint(mixed)
     assert mdiags[100].message.contains("1101 more in this file")
 }

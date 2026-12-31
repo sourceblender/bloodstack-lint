@@ -5,6 +5,15 @@ The format follows Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+### Source Blender fork
+
+- Fixed: `x >>= 8` and `x <<= 1` became `x >> = 8` and `x << = 1`, which don't compile.
+- Fixed: keywords used as names got a space, as in `view .width()` and `std.test .x`.
+- Fixed: `{ ..}` is now `{ .. }`, and `| x |`, `! (a)`, `html "x"` and `Option< [u8]>` stay as written.
+- Changed: several brackets opened on one line indent once, not once each.
+- Changed: lines that start with an operator, a method call, `needs`, `fails` or `requires` are
+  indented from the line they carry on.
+
 ## [0.1.0] - 2026-12-31
 
 ### Audit fixes

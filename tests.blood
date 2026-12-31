@@ -489,6 +489,50 @@ test "format dot after brace and keyword name" {
     == "let xs: Vec<(str, u64)> = Vec.new<(str, u64)>()\n"
 }
 
+test "format keeps shift assignments whole" {
+    for src in ["acc >>= 8u32\n", "limit <<= 1u32\n", "if a < b { acc >>= 1 }\n"] {
+        assert format(src) == src
+    }
+    assert format("let x: Vec<Vec<u64>>=y\n") == "let x: Vec<Vec<u64>> = y\n"
+}
+
+test "format keeps names that are also keywords tight" {
+    for src in [
+        "std.test.with_temp_dir(\"x\")\n", "let w = view.width()\n", "let n = b[from + 2]\n",
+        "return .None\n", "return -1\n", "assert (a ?? b) == c\n", "let assert .Err(e) = r\n",
+    ] {
+        assert format(src) == src
+    }
+}
+
+test "format keeps closures, rest patterns and negation as written by hand" {
+    for src in [
+        "f(|x: u64| -> bool { x > 1 })\n", "let Bad { at, .. } = e\n", "if !(a || b) { c() }\n",
+        "let g = xs.filter { x => x.ok }[0]\n", "let t: Option<[u8]> = .None\n", "html\"<b>\"\n",
+        "let r = Result<T, E>.Err { error }\n", "let m = match x { _ => ? }\n",
+    ] {
+        assert format(src) == src
+    }
+}
+
+test "format indents once for brackets opened on one line" {
+    let src = "with(\"x\", { folder =>\n    let a = f(\n        1,\n    )\n    a\n})?\n"
+    assert format(src) == src
+}
+
+test "format indents what carries on the line before" {
+    for src in [
+        "fn f() -> Vec<Vec<u64>>\n    needs { Net }\n    fails { Bad } {\n    g()\n}\n",
+        "match e {\n    A.One { .. }\n        | A.Two { .. } => {\n        g()\n    }\n}\n",
+        "if a\n    && b {\n    g()\n}\n",
+        "let c = Command {}\n    .with_name(Name {\n        first: 1,\n    })\n    .run()\n",
+        "match e {\n    .One => 1\n    .Two => 2\n}\n",
+        "let n = (a\n    + b\n    + c)\n",
+    ] {
+        assert format(src) == src
+    }
+}
+
 // ---------- fuzz + differential (seeded, deterministic) ----------
 
 // Independent naive oracle: delete every whitespace byte that is not

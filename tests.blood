@@ -494,6 +494,17 @@ test "format keeps shift assignments whole" {
         assert format(src) == src
     }
     assert format("let x: Vec<Vec<u64>>=y\n") == "let x: Vec<Vec<u64>> = y\n"
+    // Two comparisons are not two open types.
+    for src in [
+        "if a<b && c<d { n >>= 1 }\n", "if a<b || c<d { n <<= 1 }\n",
+        "while f(a<b, c<d) { n >>= 1 }\n",
+        "if a<b { if c<d { n >>= 1 } }\n", "f(a<b, c<d) { x => n >>= 1 }\n",
+    ] {
+        assert format(src).contains(if src.contains("<<=") { "n <<= 1" } else { "n >>= 1" })
+    }
+    for src in ["let x: Map<str, Vec<u64>>=y\n", "let x: A<(u64, B<[u8]>), C<D>>=y\n"] {
+        assert format(src).contains(">> = y")
+    }
 }
 
 test "format keeps names that are also keywords tight" {

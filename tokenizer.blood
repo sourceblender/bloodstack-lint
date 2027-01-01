@@ -131,6 +131,8 @@ fn punct_len(s: str, i: u64) -> u64 {
         if starts_at(s, i, three[k]) { return 3 }
         k = k + 1
     }
+    // `f()?..end` is a `?` and a range, not an optional access.
+    if starts_at(s, i, "?..") { return 0 }
     let two = [
         "..", "==", "!=", "<=", ">=", "&&", "||", "->", "=>", "+=", "-=",
         "*=", "/=", "%=", "??", "?.", "::", "<<", ">>", "**", "&=", "|=",

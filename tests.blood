@@ -335,6 +335,13 @@ test "format operator and comma spacing" {
     assert format("let ok=a==b&&c!=d\n") == "let ok = a == b && c != d\n"
 }
 
+test "format keeps a range after a question mark whole" {
+    assert joined_tokens("a?..b") == "a|?|..|b"
+    for line in ["let a = s[x()?..s.len()]\n", "let b = s[x()?..=3]\n", "let c = x()?.len()\n"] {
+        std.test.assert_eq_str("", format(line), line)
+    }
+}
+
 test "format strips trailing whitespace and tabs" {
     assert format("fn f() {\n\tlet a = 1   \n    a\n}\n")
         == "fn f() {\n    let a = 1\n    a\n}\n"
